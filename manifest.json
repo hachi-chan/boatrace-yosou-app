@@ -1,0 +1,17 @@
+{
+  "name": "ボートレース予想AI（確率の画面）",
+  "short_name": "予想AI",
+  "description": "ボートレースの予想（確率）を見るための画面。購入・ログイン・支払いの機能はありません。",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#e3e7ed",
+  "theme_color": "#e3e7ed",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

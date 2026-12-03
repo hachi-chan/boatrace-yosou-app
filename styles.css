@@ -1,0 +1,260 @@
+/*
+  スマホの画面（㉒）の見た目。
+  - ニューモーフィズム: 背景と同じ色の板に、明るい影と暗い影をつけて「浮き出し」「へこみ」に見せる。
+  - 影だけに頼らない: ボタンは縁の線・太い字・色の字で「押せる」と分かるようにし、
+    選んでいるものは色をぬりつぶして区別する（影が見えにくい暗い画面でも分かる）。
+  - 色は下の変数だけで決める。:root が明るい画面、[data-theme="dark"] が暗い画面。
+    文字の見やすさ（コントラスト比）は、python -m src.app_check で表にし、テスト（tests/test_app.py）で 4.5:1 以上を確かめる。
+  - 字は端末の標準のフォント（外から読み込まない）。
+*/
+
+/* @theme light */
+:root {
+  --bg: #e3e7ed;
+  --surface: #e8ebf0;
+  --sunken: #dce1e8;
+  --text: #161a1f;
+  --muted: #434c59;
+  --accent: #1d4b9c;
+  --accent-bg: #1d4b9c;
+  --on-accent: #ffffff;
+  --plus: #0e5f31;
+  --minus: #9c1d25;
+  --line: #6f7988;
+  --edge: #ccd2db;
+  --shadow-dark: #b5bcc7;
+  --shadow-light: #ffffff;
+  --warn-bg: #fbe8ad;
+  --warn-text: #463500;
+  --bar: #1d4b9c;
+  --bar-track: #c5ccd6;
+
+  /* 艇の色（公式の色に近いもの。明るい・暗い画面で共通） */
+  --b1-bg: #ffffff;
+  --b1-fg: #111111;
+  --b2-bg: #111111;
+  --b2-fg: #ffffff;
+  --b3-bg: #d0101f;
+  --b3-fg: #ffffff;
+  --b4-bg: #1053c4;
+  --b4-fg: #ffffff;
+  --b5-bg: #ffd60a;
+  --b5-fg: #111111;
+  --b6-bg: #0a7d3b;
+  --b6-fg: #ffffff;
+
+  color-scheme: light;
+}
+
+/* @theme dark */
+:root[data-theme="dark"] {
+  --bg: #1c1f24;
+  --surface: #22262c;
+  --sunken: #181b1f;
+  --text: #f0f3f7;
+  --muted: #b9c2ce;
+  --accent: #9cc2ff;
+  --accent-bg: #9cc2ff;
+  --on-accent: #0b1730;
+  --plus: #7ddba3;
+  --minus: #ff9b9b;
+  --line: #7a8596;
+  --edge: #30353d;
+  --shadow-dark: #111316;
+  --shadow-light: #2b3037;
+  --warn-bg: #3b3114;
+  --warn-text: #ffe3a0;
+  --bar: #9cc2ff;
+  --bar-track: #353b44;
+
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  overscroll-behavior-y: contain;   /* ブラウザ自身の「引っぱって再読み込み」と重ならないように */
+  padding-bottom: calc(76px + env(safe-area-inset-bottom));
+}
+main {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: calc(10px + env(safe-area-inset-top)) 14px 8px;
+  outline: none;
+}
+h1 { font-size: 22px; margin: 0; line-height: 1.3; }
+h2 { font-size: 18px; margin: 20px 0 8px; }
+h3 { font-size: 16px; margin: 14px 0 6px; }
+p { margin: 6px 0; }
+.small { font-size: 13px; color: var(--muted); }
+.muted { color: var(--muted); }
+.num { font-variant-numeric: tabular-nums; }
+.plus { color: var(--plus); font-weight: 700; }
+.minus { color: var(--minus); font-weight: 700; }
+.hidden { display: none !important; }
+
+/* ---------- 浮き出し・へこみ ---------- */
+.raised {
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  border-radius: 16px;
+  box-shadow: 5px 5px 12px var(--shadow-dark), -5px -5px 12px var(--shadow-light);
+}
+.sunken {
+  background: var(--sunken);
+  border-radius: 12px;
+  box-shadow: inset 3px 3px 6px var(--shadow-dark), inset -3px -3px 6px var(--shadow-light);
+}
+.card { padding: 12px 14px; margin: 12px 0; }
+
+/* ---------- ボタン（縁の線・太字・色の字で「押せる」と分かる） ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 44px; padding: 0 16px;
+  font: inherit; font-weight: 700; color: var(--accent);
+  background: var(--surface);
+  border: 2px solid var(--line); border-radius: 12px;
+  box-shadow: 4px 4px 9px var(--shadow-dark), -4px -4px 9px var(--shadow-light);
+  cursor: pointer; text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.btn:active { box-shadow: inset 3px 3px 6px var(--shadow-dark), inset -3px -3px 6px var(--shadow-light); }
+.btn.primary { background: var(--accent-bg); color: var(--on-accent); border-color: var(--accent-bg); }
+.btn[disabled] { opacity: .55; cursor: default; }
+.btn.small-btn { min-height: 38px; padding: 0 12px; font-size: 14px; }
+a:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* ログインのパスワードの欄（へこみ・縁の線。字は 16px 以上 = iPhone で勝手に拡大しない） */
+.field {
+  display: block; width: 100%; min-height: 46px; padding: 0 12px; margin: 6px 0 12px;
+  font: inherit; font-size: 16px; color: var(--text); background: var(--sunken);
+  border: 2px solid var(--line); border-radius: 12px;
+}
+.field:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* 並べ替え・タブ・白黒の選択（選んでいるものは、ぬりつぶし） */
+.seg { display: flex; gap: 4px; padding: 4px; margin: 10px 0; }
+.seg button {
+  flex: 1 1 0; min-height: 42px; padding: 0 6px;
+  font: inherit; font-size: 15px; font-weight: 700; color: var(--accent);
+  background: transparent; border: 2px solid transparent; border-radius: 9px; cursor: pointer;
+}
+.seg button[aria-pressed="true"], .seg button[aria-selected="true"] {
+  background: var(--accent-bg); color: var(--on-accent); border-color: var(--accent-bg);
+}
+
+/* ---------- 上の帯 ---------- */
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 4px 0 6px; }
+.topbar .title { min-width: 0; }
+.back { padding: 0 12px; }
+.daybar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 6px 0; }
+.daybar .day { font-size: 18px; font-weight: 800; text-align: center; flex: 1; }
+.banner { padding: 10px 12px; margin: 10px 0; border-radius: 12px; background: var(--warn-bg); color: var(--warn-text); font-weight: 600; }
+
+/* ---------- 一覧 ---------- */
+.races { list-style: none; margin: 0; padding: 0; }
+.races li { margin: 10px 0; }
+.race {
+  display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center;
+  padding: 12px 14px; color: inherit; text-decoration: none;
+}
+.race:active { box-shadow: inset 3px 3px 6px var(--shadow-dark), inset -3px -3px 6px var(--shadow-light); }
+.race .where { font-size: 19px; font-weight: 800; }
+.race .when { font-size: 15px; }
+.race .right { text-align: right; }
+.race .confval { font-size: 22px; font-weight: 800; }
+.race.done { opacity: .72; }
+.race .go { color: var(--accent); font-weight: 700; font-size: 14px; }
+.chip {
+  display: inline-block; padding: 0 8px; margin-left: 6px; border-radius: 999px;
+  border: 1.5px solid var(--line); font-size: 13px; font-weight: 700; color: var(--text); vertical-align: 2px;
+}
+
+/* ---------- 艇の印（色 + 数字。色だけに頼らない） ---------- */
+.boat {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 28px; height: 28px; padding: 0 4px; border-radius: 7px;
+  font-weight: 800; font-size: 16px; line-height: 1; border: 1.5px solid var(--line);
+}
+.b1 { background: var(--b1-bg); color: var(--b1-fg); }
+.b2 { background: var(--b2-bg); color: var(--b2-fg); }
+.b3 { background: var(--b3-bg); color: var(--b3-fg); }
+.b4 { background: var(--b4-bg); color: var(--b4-fg); }
+.b5 { background: var(--b5-bg); color: var(--b5-fg); }
+.b6 { background: var(--b6-bg); color: var(--b6-fg); }
+.combo { display: inline-flex; align-items: center; gap: 3px; }
+.combo .dash { color: var(--muted); font-weight: 700; }
+
+/* ---------- 棒（確率の大きさ） ---------- */
+.bar { height: 8px; border-radius: 4px; background: var(--bar-track); overflow: hidden; margin-top: 4px; }
+.bar > i { display: block; height: 100%; background: var(--bar); border-radius: 4px; }
+
+/* ---------- レースの詳細 ---------- */
+.summary .big { font-size: 26px; font-weight: 800; }
+.kv { display: flex; flex-wrap: wrap; gap: 2px 14px; }
+.boatrow {
+  display: grid; grid-template-columns: auto 1fr auto; gap: 2px 12px; align-items: center;
+  padding: 10px 2px; border-bottom: 1px solid var(--edge);
+}
+.boatrow:last-child { border-bottom: none; }
+.boatrow .p { font-size: 22px; font-weight: 800; }
+.boatrow .oddsbox { text-align: right; font-size: 14px; }
+.boatrow .oddsbox b { font-size: 17px; }
+.boatrow .sub { grid-column: 2 / 4; }
+.fav-mark { font-size: 13px; font-weight: 800; color: var(--accent); margin-left: 4px; }
+.orders { list-style: none; margin: 0; padding: 0; }
+.orders li {
+  display: grid; grid-template-columns: 2.2em 1fr auto; gap: 2px 10px; align-items: center;
+  padding: 9px 2px; border-bottom: 1px solid var(--edge);
+}
+.orders li:last-child { border-bottom: none; }
+.orders .pp { font-size: 18px; font-weight: 800; text-align: right; }
+.orders .bar { grid-column: 2 / 4; }
+.reasons { list-style: none; margin: 4px 0 0; padding: 0; }
+.reasons li { padding: 3px 0; }
+.sign { display: inline-block; min-width: 3.6em; font-weight: 800; }
+
+/* ---------- 成績 ---------- */
+.stat { font-size: 26px; font-weight: 800; }
+table { width: 100%; border-collapse: collapse; font-size: 15px; }
+th, td { padding: 7px 6px; text-align: right; border-bottom: 1px solid var(--edge); }
+th:first-child, td:first-child { text-align: left; }
+th { color: var(--muted); font-weight: 700; font-size: 13px; }
+
+/* ---------- 下のタブ ---------- */
+.tabbar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
+  display: flex; justify-content: center; gap: 8px;
+  padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+  background: var(--bg); border-top: 1px solid var(--edge);
+}
+.tabbar a {
+  flex: 1 1 0; max-width: 200px; min-height: 48px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  font-size: 14px; font-weight: 800; color: var(--accent); text-decoration: none;
+  border: 2px solid var(--line); border-radius: 12px; background: var(--surface);
+  box-shadow: 3px 3px 7px var(--shadow-dark), -3px -3px 7px var(--shadow-light);
+}
+.tabbar a .ico { font-size: 18px; line-height: 1.1; }
+.tabbar a[aria-current="page"] { background: var(--accent-bg); color: var(--on-accent); border-color: var(--accent-bg); box-shadow: none; }
+
+/* ---------- 引っぱって更新・お知らせ ---------- */
+.ptr {
+  position: fixed; top: calc(6px + env(safe-area-inset-top)); left: 50%; z-index: 20;
+  transform: translate(-50%, -80px); transition: transform .15s;
+  padding: 6px 14px; border-radius: 999px; font-size: 14px; font-weight: 700;
+  background: var(--surface); color: var(--text); border: 1.5px solid var(--line);
+}
+.toast {
+  position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 20;
+  transform: translateX(-50%); padding: 8px 14px; border-radius: 999px;
+  background: var(--accent-bg); color: var(--on-accent); font-weight: 700; font-size: 14px;
+}
+.disclaimer { max-width: 640px; margin: 18px auto 8px; padding: 0 14px; font-size: 13px; color: var(--muted); text-align: center; }
+.loading { padding: 30px 0; text-align: center; color: var(--muted); }
