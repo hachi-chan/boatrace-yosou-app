@@ -17,7 +17,7 @@
 self.BR_CONFIG = {
   DATA_SOURCE: 'supabase',
   DATA_BASE: '../serve/out/',
-  APP_VERSION: '2026-12-03.4',
+  APP_VERSION: '2026-12-04.1',
 
   // Supabase（本人の手順で埋める。空欄のあいだは 'supabase' にしても動かない）
   SUPABASE_URL: 'https://ovycudqkfnwmkuvqxjzh.supabase.co',
@@ -25,7 +25,7 @@ self.BR_CONFIG = {
   SHARED_EMAIL: 'yosou@example.com',
   SUPABASE_BUCKET: 'serve',
   // 通知（Web Push）の公開の鍵（空欄のあいだは、通知の登録はできない）
-  VAPID_PUBLIC_KEY: '',
+  VAPID_PUBLIC_KEY: 'BO674gZsGvVa6-A8beijB9tS9BRIq4ID6VmbfR1upryvYmA_mH7zsUPK3EwJ-hI8f0j0zjwVnGDHez_GkvNyD4M',
 
   // 電波が弱いとき、何ミリ秒待っても届かなければ、端末に保存した予想を出すか（仮）
   NETWORK_TIMEOUT_MS: 4000,
