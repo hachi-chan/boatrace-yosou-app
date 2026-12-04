@@ -131,6 +131,90 @@
       'レース）で実際に ' + formatPct(band.val2_hit_rate, 1) + ' 当たりました';
   }
 
+  // ------------------------------------------------------------ 成績の「回数」と「ふれ幅」
+  // 買った回数が少ないうちの数字は、たまたまの当たり外れで大きくぶれる。そこで、数字の横に
+  // 「回数」と「95%区間（ふれ幅）」をいつも並べ、回数が少ないときは「参考値」と知らせる。
+
+  // 回数（3けたごとにカンマ）: 65 → "65"、12345 → "12,345"
+  function formatCount(n) {
+    if (n == null || typeof n !== 'number' || !isFinite(n)) return '−';
+    return Math.round(n).toLocaleString('ja-JP');
+  }
+
+  // ふれ幅の文字（整数％）: (0.9077, 1.3338) → "91〜133%"。どちらかが無ければ null
+  function rangeText(lo, hi) {
+    if (typeof lo !== 'number' || typeof hi !== 'number' || !isFinite(lo) || !isFinite(hi)) return null;
+    return Math.round(lo * 100) + '〜' + Math.round(hi * 100) + '%';
+  }
+
+  // 回収率を、数字と「（回数・ふれ幅）」の2つに分ける（画面で、数字を大きく・回数とふれ幅を太く出すため）
+  // s = history.json の S2・S70 の1つ
+  function roiParts(s) {
+    if (!s || s.roi == null) return { value: '−', detail: '' };
+    var r = rangeText(s.roi_lo95, s.roi_hi95);
+    return { value: formatPct(s.roi, 1), detail: '（' + formatCount(s.bets) + '回・ふれ幅 ' + (r || '出せません') + '）' };
+  }
+
+  // 回収率の文: "110.9%（65回・ふれ幅 91〜133%）"
+  function roiLabel(s) {
+    var p = roiParts(s);
+    return p.value + p.detail;
+  }
+
+  // 当たった割合の95%区間（ウィルソン法。回数が少なくても 0〜100% からはみ出さない）。回数が 0 なら null
+  function hitRange(hits, n) {
+    if (typeof hits !== 'number' || typeof n !== 'number' || !(n > 0) || hits < 0 || hits > n) return null;
+    var z = 1.96, p = hits / n, z2 = z * z;
+    var denom = 1 + z2 / n;
+    var center = (p + z2 / (2 * n)) / denom;
+    var half = z * Math.sqrt(p * (1 - p) / n + z2 / (4 * n * n)) / denom;
+    return { p: p, lo: Math.max(0, center - half), hi: Math.min(1, center + half) };
+  }
+
+  // 的中率を、数字と「（回数・ふれ幅）」の2つに分ける
+  function hitParts(hits, n) {
+    var h = hitRange(hits, n);
+    if (!h) return { value: '−', detail: '' };
+    return { value: formatPct(h.p, 1), detail: '（' + formatCount(n) + '回・ふれ幅 ' + rangeText(h.lo, h.hi) + '）' };
+  }
+
+  // 的中率の文: "58.7%（276回・ふれ幅 53〜64%）"
+  function hitLabel(hits, n) {
+    var p = hitParts(hits, n);
+    return p.value + p.detail;
+  }
+
+  // 注意の出し分け。few = 回数が minBets より少ない（参考値）／ crosses = 95%区間が 100% をまたぐ
+  // （または区間が出せない）→「100%を超えているとは、まだ言えません」
+  function cautions(s, minBets) {
+    var min = typeof minBets === 'number' ? minBets : 1000;
+    if (!s || !s.bets) return { few: false, crosses: false };
+    var lo = s.roi_lo95, hi = s.roi_hi95;
+    var known = typeof lo === 'number' && typeof hi === 'number' && isFinite(lo) && isFinite(hi);
+    return { few: s.bets < min, crosses: !known || (lo <= 1 && hi >= 1) };
+  }
+
+  // 見本のデータか（history.json に "sample": true の印がある）。本番の serve は、この印を付けない
+  function isSample(h) {
+    return !!h && h.sample === true;
+  }
+
+  // 「最終テスト」の固定の参考の文（ref = history.json の final_test。無ければ null）
+  // 値はコードに書かず、serve/final_test_reference.json の1か所から来る
+  function finalTestLines(ref) {
+    if (!ref || ref.favorite_hit_rate == null) return null;
+    var s2 = ref.S2, s70 = ref.S70;
+    if (!s2 || !s70) return null;
+    return {
+      title: ref.label || '最終テストの成績',
+      period: ref.from + ' 〜 ' + ref.to + '・' + formatCount(ref.races) + 'レース',
+      hit: '1着の的中率 ' + formatPct(ref.favorite_hit_rate, 1),
+      s2: '単勝の回収率 ' + (s2.label || '本命') + ' ' + roiLabel(s2),
+      s70: (s70.label || '自信が高いとき') + ' ' + roiLabel(s70),
+      note: ref.note || ''
+    };
+  }
+
   // 組番 "1-4-2" → [1, 4, 2]
   function comboParts(k) {
     return String(k).split('-').map(function (x) { return Number(x); });
@@ -293,6 +377,9 @@
     minutesToClose: minutesToClose, untilLabel: untilLabel,
     formatPct: formatPct, formatYen: formatYen, pTimesOdds: pTimesOdds, evLabel: evLabel,
     confWord: confWord, stageLabel: stageLabel, stageShort: stageShort, bandText: bandText,
+    formatCount: formatCount, rangeText: rangeText, roiParts: roiParts, roiLabel: roiLabel,
+    hitRange: hitRange, hitParts: hitParts, hitLabel: hitLabel,
+    cautions: cautions, isSample: isSample, finalTestLines: finalTestLines,
     comboParts: comboParts, escapeHTML: escapeHTML, sortRaces: sortRaces, boatRows: boatRows,
     isRaceStale: isRaceStale, latestUpdated: latestUpdated, TABS: TABS,
     routeFromHash: routeFromHash, routeNeeds: routeNeeds, dataUrl: dataUrl, createStore: createStore,

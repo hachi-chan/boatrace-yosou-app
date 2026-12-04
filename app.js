@@ -364,32 +364,65 @@
     });
   }
 
+  // 回数が少ないときの「参考値」の帯（大きく）と、区間が 100% をまたぐときの注意。条件は core.js の cautions
+  function cautionHTML(s) {
+    var c = C.cautions(s, CFG.MIN_BETS);
+    var html = '';
+    if (c.few) {
+      html += '<p class="banner big" role="status">まだ回数が少なく参考値です' +
+        '<span class="sub">買った回数は ' + C.formatCount(s.bets) + '回。' + C.formatCount(CFG.MIN_BETS) +
+        '回に届くまでは、たまたまの当たり外れで数字が大きく動きます。</span></p>';
+    }
+    if (c.crosses) html += '<p class="banner big" role="status">100%を超えているとは、まだ言えません</p>';
+    return html;
+  }
+
   function strategyHTML(name, s, rule) {
     if (!s || !s.bets) return '<h3>' + name + '</h3><p class="small">' + esc(rule) + '</p><p>まだ買ったレースがありません。</p>';
-    var ci = s.roi_lo95 == null ? '' : '（95%区間 ' + C.formatPct(s.roi_lo95, 1) + '〜' + C.formatPct(s.roi_hi95, 1) + '）';
-    return '<h3>' + name + '</h3><p class="small">' + esc(rule) + '</p>' +
-      '<p>回収率 <span class="stat num">' + C.formatPct(s.roi, 1) + '</span> <span class="small">' + ci + '</span></p>' +
-      '<p class="small num">' + s.bets + 'レース・的中 ' + s.hits + ' ・ 購入 ' + C.formatYen(s.stake) + ' → 払戻 ' + C.formatYen(s.return) + '（仮想のお金）</p>';
+    var roi = C.roiParts(s), hit = C.hitParts(s.hits, s.bets);
+    return '<h3>' + name + '</h3><p class="small">' + esc(rule) + '</p>' + cautionHTML(s) +
+      '<p class="statline">回収率 <span class="stat num">' + roi.value + '</span> <b class="range num">' + roi.detail + '</b></p>' +
+      '<p class="statline">的中率 <span class="stat num">' + hit.value + '</span> <b class="range num">' + hit.detail + '</b></p>' +
+      '<p class="small num">的中 ' + s.hits + ' ・ 購入 ' + C.formatYen(s.stake) + ' → 払戻 ' + C.formatYen(s.return) + '（仮想のお金）</p>';
+  }
+
+  // 最終テスト（約9,000レース）の成績。固定の参考として小さく出す（値は serve/final_test_reference.json の1か所。
+  // history.json の final_test 経由で届く。無ければ何も出さない）
+  function finalTestHTML(ref) {
+    var t = C.finalTestLines(ref);
+    if (!t) return '';
+    return '<section class="raised card"><h2 class="refhead">参考（固定）: ' + esc(t.title) + '</h2>' +
+      '<p class="small num">' + esc(t.period) + '</p>' +
+      '<ul class="small num"><li>' + esc(t.hit) + '</li><li>' + esc(t.s2) + '</li><li>' + esc(t.s70) + '</li></ul>' +
+      (t.note ? '<p class="small">' + esc(t.note) + '</p>' : '') + '</section>';
   }
 
   function drawStats(res) {
     var h = res.data;
     var sum = state.range === 'total' ? h.total : h.recent;
-    var html = '<div class="topbar"><h1 class="title">成績（仮想のお金）</h1>' + refreshBtn() + '</div>';
+    var sample = C.isSample(h);
+    var html = '<div class="topbar"><h1 class="title">成績（仮想のお金）' + (sample ? ' <span class="chip">見本</span>' : '') +
+      '</h1>' + refreshBtn() + '</div>';
+    if (sample) html += '<p class="banner big" role="status">見本のデータです。本番の成績ではありません。</p>';
     if (res.offline) html += banner('電波が無いため、保存していた成績を表示しています。');
     html += '<div class="seg sunken" role="group" aria-label="期間">' +
       '<button data-act="range" data-range="recent" aria-pressed="' + (state.range !== 'total') + '">直近60日</button>' +
       '<button data-act="range" data-range="total" aria-pressed="' + (state.range === 'total') + '">これまで全部</button></div>';
     if (!sum) {
       html += '<div class="raised card"><p>まだ結果の出たレースがありません。</p></div>';
+      html += finalTestHTML(h.final_test);
     } else {
+      var fav = C.hitParts(sum.favorite_hits, sum.races);
       html += '<section class="raised card"><p class="small">' + esc(sum.from) + ' 〜 ' + esc(sum.to) + ' ・ 集計 ' + esc(h.date) + '</p>' +
-        '<p>本命の的中率 <span class="stat num">' + C.formatPct(sum.favorite_hit_rate, 1) + '</span></p>' +
+        '<p class="statline">本命の的中率 <span class="stat num">' + C.formatPct(sum.favorite_hit_rate, 1) + '</span> ' +
+        '<b class="range num">' + fav.detail + '</b></p>' +
         '<p class="small num">' + sum.races + 'レースのうち ' + sum.favorite_hits + 'レースで、本命（確率がいちばん高い艇）が1着</p></section>';
       html += '<section class="raised card">' +
         strategyHTML('買い方 S2（毎レース）', sum.S2, h.rules && h.rules.S2) +
         strategyHTML('買い方 S70（自信が高いときだけ）', sum.S70, h.rules && h.rules.S70) +
-        '<p class="small">回収率 = 払戻 ÷ 購入。100% より上なら、仮想のお金が増えた。95%区間は、たまたまの当たり外れの幅（ブートストラップ）。</p></section>';
+        '<p class="small">回収率 = 払戻 ÷ 購入。100% より上なら、仮想のお金が増えた。ふれ幅 = 95%区間で、たまたまの当たり外れの幅' +
+        '（回収率はブートストラップ、的中率はウィルソン法）。回数が少ないほど、幅は広くなります。</p></section>';
+      html += finalTestHTML(h.final_test);
       html += '<section class="raised card"><h2 style="margin-top:0">自信の帯ごとの的中率</h2>' +
         '<p class="small">「自信がこのくらいのとき、本命が実際に何％当たったか」。自信と的中率が近いほど、確率が正しい。</p>' +
         '<table><thead><tr><th>自信</th><th>レース</th><th>的中率</th></tr></thead><tbody>' +

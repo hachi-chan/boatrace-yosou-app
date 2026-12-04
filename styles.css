@@ -222,6 +222,13 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outlin
 
 /* ---------- 成績 ---------- */
 .stat { font-size: 26px; font-weight: 800; }
+.statline { margin: 8px 0; }
+.range { font-size: 17px; font-weight: 800; color: var(--text); }   /* 回数とふれ幅は、小さな字にしない（少ない回数の数字を、実力と読み違えないため） */
+/* 「まだ回数が少なく参考値です」などの大きな帯。色は お知らせの帯と同じ組み合わせ（白・黒とも 4.5:1 以上を確認済み） */
+.banner.big { font-size: 19px; font-weight: 800; line-height: 1.4; padding: 12px 14px; border: 2px solid var(--warn-text); }
+.banner .sub { display: block; margin-top: 4px; font-size: 14px; font-weight: 600; }
+.refhead { font-size: 15px; margin: 0 0 4px; color: var(--muted); }
+.card ul.small { margin: 4px 0; padding-left: 20px; }
 table { width: 100%; border-collapse: collapse; font-size: 15px; }
 th, td { padding: 7px 6px; text-align: right; border-bottom: 1px solid var(--edge); }
 th:first-child, td:first-child { text-align: left; }

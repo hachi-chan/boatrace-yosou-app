@@ -17,7 +17,7 @@
 self.BR_CONFIG = {
   DATA_SOURCE: 'supabase',
   DATA_BASE: '../serve/out/',
-  APP_VERSION: '2026-12-03.3',
+  APP_VERSION: '2026-12-03.4',
 
   // Supabase（本人の手順で埋める。空欄のあいだは 'supabase' にしても動かない）
   SUPABASE_URL: 'https://ovycudqkfnwmkuvqxjzh.supabase.co',
@@ -37,6 +37,8 @@ self.BR_CONFIG = {
   // 自信の言葉（これ以上なら「高い」・「ふつう」。仮。「高い」は ㉑ の通知の候補と同じ 70%）
   CONF_HIGH: 0.7,
   CONF_MID: 0.5,
+  // 成績の画面: 買った回数がこれより少ない買い方には、「まだ回数が少なく参考値です」の帯を出す（回数。仮）
+  MIN_BETS: 1000,
   // 「引っぱって更新」に必要な引っぱりの長さ（画面の点。仮）
   PULL_PX: 70,
   // 画面を開き直したとき、一覧を確かめ直すまでの間隔（秒。仮）
